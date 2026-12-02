@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter_application_1/common_layout_new.dart';
 import 'package:flutter_application_1/presentation/views/common/common_footer_new.dart';
 import 'package:flutter_application_1/presentation/views/common/common_header_new.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    const channel = MethodChannel('plugins.flutter.io/shared_preferences');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+          if (methodCall.method == 'getAll') {
+            return <String, dynamic>{};
+          }
+          return true;
+        });
+
+    try {
+      await Supabase.initialize(
+        url: 'https://dummy.supabase.co',
+        publishableKey: 'dummy-anon-key-for-widget-testing',
+      );
+    } catch (_) {}
+  });
+
   Widget buildTestableWidget(Widget child) {
     return MaterialApp(home: child);
   }

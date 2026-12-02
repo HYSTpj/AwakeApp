@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_mode.dart';
 
 /// Figma の「確定版ホーム画面」ヘッダーに対応する共通ヘッダー（新UI版）。
 ///
 /// [mode] によって ModeSwitch（管理者/メンバー切替）の強調表示が変わる。
-/// この画面はPhase1（UI実装）向けのため、アバター画像は[avatarUrl]で
-/// 受け取ったダミー値を表示するのみで、Supabase等への問い合わせは行わない。
+/// アバター画像は[avatarUrl]を渡せばその値を優先表示し（テスト・プレビュー用）、
+/// 省略時はSupabaseの`profiles.avatar_url`から現在のユーザーの画像を取得する。
 /// ナビゲーション（遷移）はタップ時のコールバックとして呼び出し元に委譲する。
 class CommonHeaderNew extends StatelessWidget implements PreferredSizeWidget {
   const CommonHeaderNew({
@@ -220,18 +221,43 @@ class _ProfileSettingButton extends StatelessWidget {
             ),
             boxShadow: [BoxShadow(color: Colors.black, offset: Offset(4, 4))],
           ),
-          child: ClipOval(
-            child: (avatarUrl == null || avatarUrl!.isEmpty)
-                ? _placeholderAvatar()
-                : Image.network(
-                    avatarUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        _placeholderAvatar(),
-                  ),
-          ),
+          child: ClipOval(child: _buildAvatar()),
         ),
       ),
+    );
+  }
+
+  Widget _buildAvatar() {
+    if (avatarUrl != null) {
+      if (avatarUrl!.isEmpty) return _placeholderAvatar();
+      return Image.network(
+        avatarUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _placeholderAvatar(),
+      );
+    }
+
+    final client = Supabase.instance.client;
+    final currentUser = client.auth.currentUser;
+    if (currentUser == null) return _placeholderAvatar();
+
+    return FutureBuilder<Map<String, dynamic>?>(
+      future: client
+          .from('profiles')
+          .select('avatar_url')
+          .eq('id', currentUser.id)
+          .maybeSingle(),
+      builder: (context, snapshot) {
+        final fetchedUrl = snapshot.data?['avatar_url'] as String?;
+        if (fetchedUrl == null || fetchedUrl.isEmpty) {
+          return _placeholderAvatar();
+        }
+        return Image.network(
+          fetchedUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _placeholderAvatar(),
+        );
+      },
     );
   }
 

@@ -1,10 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter_application_1/presentation/views/common/app_mode.dart';
 import 'package:flutter_application_1/presentation/views/common/common_header_new.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    const channel = MethodChannel('plugins.flutter.io/shared_preferences');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+          if (methodCall.method == 'getAll') {
+            return <String, dynamic>{};
+          }
+          return true;
+        });
+
+    try {
+      await Supabase.initialize(
+        url: 'https://dummy.supabase.co',
+        publishableKey: 'dummy-anon-key-for-widget-testing',
+      );
+    } catch (_) {}
+  });
+
   Widget buildTestableWidget(Widget child) {
     return MaterialApp(home: Scaffold(body: child));
   }
@@ -47,18 +69,31 @@ void main() {
     expect(selected, AppMode.member);
   });
 
-  testWidgets('avatarUrlが無い場合はプレースホルダー画像が表示される', (tester) async {
+  testWidgets('avatarUrlが未指定・未ログインの場合はプレースホルダー画像が表示される', (tester) async {
     await tester.pumpWidget(
       buildTestableWidget(const CommonHeaderNew(mode: AppMode.admin)),
     );
 
-    final imageFinder = find.byWidgetPredicate(
-      (widget) =>
-          widget is Image &&
-          widget.image is AssetImage &&
-          (widget.image as AssetImage).assetName ==
-              'assets/icons/common_layout/profile_placeholder.png',
+    expect(find.byType(Image), findsOneWidget);
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(image.image, isA<AssetImage>());
+    expect(
+      (image.image as AssetImage).assetName,
+      'assets/icons/common_layout/profile_placeholder.png',
     );
-    expect(imageFinder, findsOneWidget);
+  });
+
+  testWidgets('avatarUrlが空文字の場合はプレースホルダー画像が表示される', (tester) async {
+    await tester.pumpWidget(
+      buildTestableWidget(
+        const CommonHeaderNew(mode: AppMode.admin, avatarUrl: ''),
+      ),
+    );
+
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(
+      (image.image as AssetImage).assetName,
+      'assets/icons/common_layout/profile_placeholder.png',
+    );
   });
 }
