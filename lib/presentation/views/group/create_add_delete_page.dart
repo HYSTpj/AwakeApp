@@ -7,6 +7,7 @@ import '../login/common_effects.dart';
 import 'create_group_page.dart';
 import 'add_group_page.dart';
 import 'delete_group_page.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 /// グループ作成、参加、脱退を選択するページ
 class CreateOrAddOrDeletePage extends StatelessWidget {
