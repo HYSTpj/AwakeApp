@@ -88,18 +88,18 @@ Widget loginBody(
                                     clipBehavior: Clip.antiAlias,
                                     decoration: hardShadowDecoration(
                                         color: Colors.white,
-                                        borderColor: const Color(0xFF6B7280),
                                         borderWidth: _kBorderWidth,
                                         borderRadius: _kRadius,
                                     ),
                                     child: TextField(
                                         controller: emailController,
                                         keyboardType: TextInputType.emailAddress,
+                                        textAlignVertical: TextAlignVertical.center,
                                         decoration: const InputDecoration(
                                             hintText: 'your@email.com',
                                             hintStyle: TextStyle(color: Color(0xFF94A3B8)),
                                             border: InputBorder.none,
-                                            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                                            contentPadding: EdgeInsets.symmetric(horizontal: 16),
                                         ),
                                     ),
                                 ),
@@ -125,18 +125,18 @@ Widget loginBody(
                                     clipBehavior: Clip.antiAlias,
                                     decoration: hardShadowDecoration(
                                         color: Colors.white,
-                                        borderColor: const Color(0xFF6B7280),
                                         borderWidth: _kBorderWidth,
                                         borderRadius: _kRadius,
                                     ),
                                     child: TextField(
                                         controller: passwordController,
                                         obscureText: obscurePassword,
+                                        textAlignVertical: TextAlignVertical.center,
                                         decoration: InputDecoration(
                                             hintText: 'password',
                                             hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                                             border: InputBorder.none,
-                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                                             suffixIcon: onToggleObscure != null
                                                 ? IconButton(
                                                     icon: Icon(
