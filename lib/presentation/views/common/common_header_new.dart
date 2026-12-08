@@ -45,29 +45,27 @@ class CommonHeaderNew extends StatelessWidget implements PreferredSizeWidget {
     return Container(
       width: double.infinity,
       height: 64 + topInset,
-      padding: EdgeInsets.only(top: 24 + topInset, right: 10, bottom: 16),
       decoration: const BoxDecoration(
         color: _background,
         border: Border(bottom: BorderSide(color: _borderColor, width: 3)),
       ),
       child: Stack(
         clipBehavior: Clip.none,
-        alignment: Alignment.center,
         children: [
-          const Positioned(
+          Positioned(
             left: 0,
             right: 0,
-            top: -9,
-            child: Center(child: _AppNameLabel()),
+            top: topInset + 15,
+            child: const Center(child: _AppNameLabel()),
           ),
           Positioned(
             left: 10,
-            top: -28,
+            top: topInset - 4,
             child: _ModeSwitch(mode: mode, onChanged: onModeChanged),
           ),
           Positioned(
-            right: 0,
-            top: -21,
+            right: 10,
+            top: topInset + 3,
             child: _ProfileSettingButton(
               key: profileButtonKey,
               avatarUrl: avatarUrl,
