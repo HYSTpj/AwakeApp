@@ -52,13 +52,12 @@ class CommonFooterNew extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(left: 12, right: 12, top: _topGap),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
+            Expanded(
+              child: Container(
               height: _pillHeight,
               constraints: const BoxConstraints(maxWidth: 384),
-              width: 302,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               decoration: BoxDecoration(
                 color: _navBackground,
@@ -103,6 +102,7 @@ class CommonFooterNew extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
             const SizedBox(width: 8),
             _FooterIconButton(
