@@ -3,189 +3,263 @@ import 'login_header.dart';
 import '../common_effects.dart';
 import 'package:flutter_application_1/l10n/app_localizations.dart';
 
+const _kRadius = BorderRadius.all(Radius.circular(12));
+const _kBorderWidth = 2.5;
+
 Widget loginBody(
     BuildContext context, {
-    required TextEditingController emailController, // LoginPageで定義したcontrollerを引数として受け取る
-    required TextEditingController passwordController, // LoginPageで定義したcontrollerを引数として受け取る
-    required VoidCallback onLoginPressed, // ログインボタンが押されたときの処理を引数として受け取る
-    required VoidCallback onCreateAccountPressed, // アカウント作成ボタンが押されたときの処理を引数として受け取る
-    bool isLoading = false, // ログイン処理中は true になり、多重タップによる多重送信を防ぐ
+    required TextEditingController emailController,
+    required TextEditingController passwordController,
+    required VoidCallback onLoginPressed,
+    required VoidCallback onCreateAccountPressed,
+    bool isLoading = false,
+    bool obscurePassword = true,
+    VoidCallback? onToggleObscure,
 }) {
     return Scaffold(
-        backgroundColor: Color(0xFFf8f6f6),
+        backgroundColor: const Color(0xFFf8f6f6),
 
         body: SingleChildScrollView(
             child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
 
-                    myHeader(context), // ヘッダーを呼び出す
-                    /* ロゴとキャッチコピーの部分 */
+                    myHeader(context),
+
+                    // タイトルセクション
                     Padding(
-                        padding: const EdgeInsets.only(top: 34, bottom: 24),
+                        padding: const EdgeInsets.fromLTRB(32, 64, 32, 24),
                         child: Column(
                             children: [
-                                // ロゴ
                                 Text(
                                     AppLocalizations.of(context)!.signIn,
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                    color: const Color(0xFF0F172A),
-                                    fontSize: 36,
-                                    fontFamily: 'Noto Sans JP',
-                                    fontWeight: FontWeight.w900,
-                                    height: 1.25,
-                                    letterSpacing: -1.80,
+                                    style: const TextStyle(
+                                        color: Color(0xFF0F172A),
+                                        fontSize: 36,
+                                        fontFamily: 'Noto Sans JP',
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.25,
+                                        letterSpacing: -1.80,
                                     ),
                                 ),
-
-                                // キャッチコピー
-                                Text(
-                                    AppLocalizations.of(context)!.loginCatchCopy,
-                                    textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                            color: const Color(0xFF334155),
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                    width: 240,
+                                    child: Text(
+                                        AppLocalizations.of(context)!.loginCatchCopy,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                            color: Color(0xFF334155),
                                             fontSize: 14,
                                             fontFamily: 'Noto Sans JP',
                                             fontWeight: FontWeight.w700,
-                                            height: 1.63,
+                                            height: 1.625,
                                         ),
                                     ),
-
+                                ),
                             ],
                         ),
                     ),
 
-                    // ボタン類
+                    // フォームセクション
                     Padding(
-                        padding: const EdgeInsets.only(top: 16),
+                        padding: const EdgeInsets.fromLTRB(32, 16, 32, 0),
                         child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                                
+
                                 // EMAIL ADDRESS
                                 Text(
                                     AppLocalizations.of(context)!.emailAddress,
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                    color: const Color(0xFF0F172A),
-                                    fontSize: 12,
-                                    fontFamily: 'Noto Sans JP',
-                                    fontWeight: FontWeight.w900,
-                                    height: 1.33,
-                                    letterSpacing: 1.20,
+                                    style: const TextStyle(
+                                        color: Color(0xFF0F172A),
+                                        fontSize: 12,
+                                        fontFamily: 'Noto Sans JP',
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.33,
+                                        letterSpacing: 1.20,
                                     ),
                                 ),
-
+                                const SizedBox(height: 8),
                                 Container(
-                                    width: 320,
                                     height: 56,
+                                    clipBehavior: Clip.antiAlias,
                                     decoration: hardShadowDecoration(
                                         color: Colors.white,
                                         borderColor: const Color(0xFF6B7280),
+                                        borderWidth: _kBorderWidth,
+                                        borderRadius: _kRadius,
                                     ),
                                     child: TextField(
-                                        controller: emailController, // LoginPageで定義したcontrollerをTextFieldに渡す
+                                        controller: emailController,
+                                        keyboardType: TextInputType.emailAddress,
                                         decoration: const InputDecoration(
                                             hintText: 'your@email.com',
+                                            hintStyle: TextStyle(color: Color(0xFF94A3B8)),
                                             border: InputBorder.none,
                                             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                                         ),
                                     ),
                                 ),
-                                const SizedBox(height: 16), // 影との重なりを防ぐための余白
+
+                                const SizedBox(height: 24),
 
                                 // PASSWORD
                                 Text(
                                     AppLocalizations.of(context)!.password,
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                    color: const Color(0xFF0F172A),
-                                    fontSize: 12,
-                                    fontFamily: 'Noto Sans JP',
-                                    fontWeight: FontWeight.w900,
-                                    height: 1.33,
-                                    letterSpacing: 1.20,
+                                    style: const TextStyle(
+                                        color: Color(0xFF0F172A),
+                                        fontSize: 12,
+                                        fontFamily: 'Noto Sans JP',
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.33,
+                                        letterSpacing: 1.20,
                                     ),
                                 ),
-
+                                const SizedBox(height: 8),
                                 Container(
-                                    width: 320,
                                     height: 56,
-
+                                    clipBehavior: Clip.antiAlias,
                                     decoration: hardShadowDecoration(
                                         color: Colors.white,
                                         borderColor: const Color(0xFF6B7280),
+                                        borderWidth: _kBorderWidth,
+                                        borderRadius: _kRadius,
                                     ),
-
                                     child: TextField(
-                                        controller: passwordController, // LoginPageで定義したcontrollerを使用
-                                        obscureText: true, // パスワードを隠す
-                                        decoration: const InputDecoration(
+                                        controller: passwordController,
+                                        obscureText: obscurePassword,
+                                        decoration: InputDecoration(
                                             hintText: 'password',
-                                            border: InputBorder.none, // デフォルトの枠線を消す
-                                            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 18), // テキストと枠の間のスペース
+                                            hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                                            border: InputBorder.none,
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                                            suffixIcon: onToggleObscure != null
+                                                ? IconButton(
+                                                    icon: Icon(
+                                                        obscurePassword ? Icons.visibility_off : Icons.visibility,
+                                                        color: const Color(0xFF0F172A),
+                                                        size: 20,
+                                                    ),
+                                                    onPressed: onToggleObscure,
+                                                )
+                                                : null,
                                         ),
                                     ),
                                 ),
 
-                                // Login Button
+                                // ログインボタン
                                 Padding(
-                                    padding: const EdgeInsets.only(top: 25, bottom: 24),
+                                    padding: const EdgeInsets.only(top: 40, bottom: 24),
                                     child: Container(
-                                        width: 320,
-                                        height: 56,
+                                        height: 64,
+                                        clipBehavior: Clip.antiAlias,
                                         decoration: hardShadowDecoration(
                                             color: kBrandOrange,
+                                            borderWidth: _kBorderWidth,
+                                            borderRadius: _kRadius,
+                                            shadowOffset: const Offset(8, 8),
                                         ),
                                         child: ElevatedButton(
                                             onPressed: isLoading ? null : onLoginPressed,
                                             style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.transparent, // 背景はContainerに任せる
+                                                backgroundColor: Colors.transparent,
                                                 shadowColor: Colors.transparent,
-                                                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                                                shape: const RoundedRectangleBorder(borderRadius: _kRadius),
                                             ),
                                             child: Text(
                                                 AppLocalizations.of(context)!.login,
-                                                style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 18,
+                                                style: const TextStyle(
+                                                    color: Color(0xFF0F172A),
+                                                    fontFamily: 'Noto Sans JP',
+                                                    fontWeight: FontWeight.w900,
+                                                    fontSize: 20,
+                                                    letterSpacing: 2,
                                                 ),
                                             ),
                                         ),
                                     ),
                                 ),
 
-                                // CREATE ACCOUNT
-                                Container(
-                                    width: 320,
-                                    height: 48,
-                                    // 💡 ポイント：paddingをEdgeInsets.zeroにしてズレを防ぐ
-                                    padding: EdgeInsets.zero,
-                                    decoration: hardShadowDecoration(color: Colors.white),
-                                    child: ElevatedButton(
-                                        onPressed: onCreateAccountPressed,
-                                        style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.transparent, // ここは透明のままでOK（Containerの白が見える）
-                                            shadowColor: Colors.transparent,     // ボタン自体の影を消す
-                                            // 💡 ポイント：ボタンの最小サイズをContainerに合わせる
-                                            minimumSize: const Size(320, 48), 
-                                            padding: EdgeInsets.zero,
-                                            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                                        ),
-                                        child: Text(
-                                            AppLocalizations.of(context)!.createAccount,
-                                            style: TextStyle(
-                                                color: Colors.black, // 文字色
-                                                fontFamily: 'Noto Sans JP',
-                                                fontWeight: FontWeight.w900,
-                                                fontSize: 10,
-                                            ),  
-                                        ),
+                                // 下部リンク（2列）
+                                Padding(
+                                    padding: const EdgeInsets.only(bottom: 40),
+                                    child: Row(
+                                        children: [
+                                            Expanded(
+                                                child: Container(
+                                                    height: 48,
+                                                    clipBehavior: Clip.antiAlias,
+                                                    decoration: hardShadowDecoration(
+                                                        color: Colors.white,
+                                                        borderWidth: _kBorderWidth,
+                                                        borderRadius: _kRadius,
+                                                    ),
+                                                    child: ElevatedButton(
+                                                        onPressed: () {},
+                                                        style: ElevatedButton.styleFrom(
+                                                            backgroundColor: Colors.transparent,
+                                                            shadowColor: Colors.transparent,
+                                                            minimumSize: Size.zero,
+                                                            padding: EdgeInsets.zero,
+                                                            shape: const RoundedRectangleBorder(borderRadius: _kRadius),
+                                                        ),
+                                                        child: const Text(
+                                                            'FORGOT PASSWORD?',
+                                                            textAlign: TextAlign.center,
+                                                            style: TextStyle(
+                                                                color: Color(0xFF0F172A),
+                                                                fontFamily: 'Noto Sans JP',
+                                                                fontWeight: FontWeight.w900,
+                                                                fontSize: 10,
+                                                                letterSpacing: 0.5,
+                                                            ),
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Expanded(
+                                                child: Container(
+                                                    height: 48,
+                                                    clipBehavior: Clip.antiAlias,
+                                                    decoration: hardShadowDecoration(
+                                                        color: Colors.white,
+                                                        borderWidth: _kBorderWidth,
+                                                        borderRadius: _kRadius,
+                                                    ),
+                                                    child: ElevatedButton(
+                                                        onPressed: onCreateAccountPressed,
+                                                        style: ElevatedButton.styleFrom(
+                                                            backgroundColor: Colors.transparent,
+                                                            shadowColor: Colors.transparent,
+                                                            minimumSize: Size.zero,
+                                                            padding: EdgeInsets.zero,
+                                                            shape: const RoundedRectangleBorder(borderRadius: _kRadius),
+                                                        ),
+                                                        child: Text(
+                                                            AppLocalizations.of(context)!.createAccount,
+                                                            textAlign: TextAlign.center,
+                                                            style: const TextStyle(
+                                                                color: Color(0xFF0F172A),
+                                                                fontFamily: 'Noto Sans JP',
+                                                                fontWeight: FontWeight.w900,
+                                                                fontSize: 10,
+                                                                letterSpacing: 0.5,
+                                                            ),
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+                                        ],
                                     ),
                                 ),
                             ],
                         ),
-                    )
+                    ),
                 ],
             ),
         ),
