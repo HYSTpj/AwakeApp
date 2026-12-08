@@ -7,8 +7,9 @@ import '../../viewmodels/auth_view_model.dart';
 
 // 画面遷移先
 import '../group/group_list_page.dart';
-import 'signup_page.dart'; // アカウント作成画面への遷移に必要
-import 'screen/login_body.dart'; // ログイン画面のUIを定義したファイル
+import 'create_profile_page.dart';
+import 'screen/login_body.dart';
+import 'screen/signup_body.dart';
 
 // ログイン機能
 class LoginPage extends StatefulWidget {
@@ -21,8 +22,11 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+  final loginPasswordController = TextEditingController();
+  final signupPasswordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _obscureSignupPassword = true;
+  bool _showSignup = false;
 
   @override
   void initState() {
@@ -37,51 +41,97 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
-    // メールアドレス用のコントローラー破棄
     emailController.dispose();
-    // パスワード用のコントローラー破棄
-    passwordController.dispose();
-    // 親クラスの破棄処理
+    loginPasswordController.dispose();
+    signupPasswordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // isLoading の変化で再描画されるよう state を購読する
-    final isLoading = context.watch<AuthViewModel>().state.isLoading;
+    final authViewModel = context.watch<AuthViewModel>();
+    final isLoading = authViewModel.state.isLoading;
 
-    // Scaffoldを消して直接loginBodyを呼び出す
+    if (_showSignup) {
+      return SignupBody(
+        emailController: emailController,
+        passwordController: signupPasswordController,
+        isLoading: isLoading,
+        obscurePassword: _obscureSignupPassword,
+        onToggleObscure: () => setState(() => _obscureSignupPassword = !_obscureSignupPassword),
+        onReturnToLoginPressed: () => setState(() => _showSignup = false),
+        onRegisterPressed: () async {
+          if (context.read<AuthViewModel>().state.isLoading) return;
+
+          final email = emailController.text.trim();
+          final password = signupPasswordController.text;
+
+          if (email.isEmpty || password.isEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('メールアドレスとパスワードを入力してください')),
+            );
+            return;
+          }
+
+          final vm = context.read<AuthViewModel>();
+          final success = await vm.signUp(email: email, password: password);
+
+          if (!context.mounted) return;
+
+          if (success) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => const CreateAccountProfile()),
+            );
+          } else if (vm.state.isEmailConfirmationPending) {
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('サインアップについて'),
+                content: const Text(
+                  '確認メールが届いた場合はリンクからログインしてください。'
+                  '届かない場合は、既存アカウントでログインしてください。',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('OK'),
+                  ),
+                ],
+              ),
+            );
+          } else {
+            final errorMsg = vm.state.errorMessage ?? 'アカウント作成に失敗しました';
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMsg)));
+          }
+        },
+      );
+    }
+
     return loginBody(
       context,
       emailController: emailController,
-      passwordController: passwordController,
+      passwordController: loginPasswordController,
       isLoading: isLoading,
       obscurePassword: _obscurePassword,
       onToggleObscure: () => setState(() => _obscurePassword = !_obscurePassword),
       onLoginPressed: () async {
-        // 再描画が間に合わず連打で呼ばれた場合、誤った失敗メッセージを出さず黙って無視する
         if (context.read<AuthViewModel>().state.isLoading) return;
 
         final email = emailController.text.trim();
-        final password = passwordController.text;
+        final password = loginPasswordController.text;
 
         if (email.isEmpty || password.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                AppLocalizations.of(context)!.loginRequiredFields,
-              ),
+              content: Text(AppLocalizations.of(context)!.loginRequiredFields),
             ),
           );
           return;
         }
 
-        // AuthViewModel 経由でログイン実行
-        final authViewModel = context.read<AuthViewModel>();
-        final success = await authViewModel.signIn(
-          email: email,
-          password: password,
-        );
+        final vm = context.read<AuthViewModel>();
+        final success = await vm.signIn(email: email, password: password);
 
         if (!context.mounted) return;
 
@@ -92,21 +142,12 @@ class _LoginPageState extends State<LoginPage> {
             MaterialPageRoute(builder: (context) => const GroupListPage()),
           );
         } else {
-          final errorMsg =
-            authViewModel.state.errorMessage ??
-            AppLocalizations.of(context)!.loginFailed;
+          final errorMsg = vm.state.errorMessage ?? AppLocalizations.of(context)!.loginFailed;
           debugPrint("ログイン失敗: $errorMsg");
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(errorMsg)));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMsg)));
         }
       },
-      onCreateAccountPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const CreateAccountPage()),
-        );
-      },
+      onCreateAccountPressed: () => setState(() => _showSignup = true),
     );
   }
 }
