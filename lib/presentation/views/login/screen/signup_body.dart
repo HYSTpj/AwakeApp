@@ -38,7 +38,6 @@ class SignupBody extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(32, 64, 32, 24),
                             child: Column(
                                 children: [
-                                    // ロゴ
                                     Text(
                                         AppLocalizations.of(context)!.signupTitle,
                                         textAlign: TextAlign.center,
@@ -51,11 +50,12 @@ class SignupBody extends StatelessWidget {
                                         letterSpacing: -1.80,
                                         ),
                                     ),
-
-                                    // キャッチコピー
-                                    Text(
-                                        AppLocalizations.of(context)!.signupCatchCopy,
-                                        textAlign: TextAlign.center,
+                                    const SizedBox(height: 8),
+                                    SizedBox(
+                                        width: 240,
+                                        child: Text(
+                                            AppLocalizations.of(context)!.signupCatchCopy,
+                                            textAlign: TextAlign.center,
                                             style: TextStyle(
                                                 color: const Color(0xFF334155),
                                                 fontSize: 14,
@@ -64,6 +64,7 @@ class SignupBody extends StatelessWidget {
                                                 height: 1.63,
                                             ),
                                         ),
+                                    ),
 
                                 ],
                             ),
@@ -88,7 +89,7 @@ class SignupBody extends StatelessWidget {
                                         letterSpacing: 1.20,
                                         ),
                                     ),
-
+                                    const SizedBox(height: 8),
                                     Container(
                                         height: 56,
                                         clipBehavior: Clip.antiAlias,
@@ -126,7 +127,7 @@ class SignupBody extends StatelessWidget {
                                         letterSpacing: 1.20,
                                         ),
                                     ),
-
+                                    const SizedBox(height: 8),
                                     Container(
                                         height: 56,
                                         clipBehavior: Clip.antiAlias,
