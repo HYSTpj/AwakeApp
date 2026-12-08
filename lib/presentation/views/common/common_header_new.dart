@@ -195,16 +195,57 @@ class _ModeSwitchButton extends StatelessWidget {
   }
 }
 
-class _ProfileSettingButton extends StatelessWidget {
+class _ProfileSettingButton extends StatefulWidget {
   const _ProfileSettingButton({super.key, this.avatarUrl, this.onTap});
 
   final String? avatarUrl;
   final VoidCallback? onTap;
 
   @override
+  State<_ProfileSettingButton> createState() => _ProfileSettingButtonState();
+}
+
+class _ProfileSettingButtonState extends State<_ProfileSettingButton> {
+  Future<Map<String, dynamic>?>? _avatarFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _initAvatarFuture();
+  }
+
+  @override
+  void didUpdateWidget(_ProfileSettingButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // avatarUrl の有無が変わった場合のみ Future を作り直す
+    if (oldWidget.avatarUrl != widget.avatarUrl) {
+      _initAvatarFuture();
+    }
+  }
+
+  void _initAvatarFuture() {
+    // avatarUrl が明示指定されている場合は Supabase に問い合わせない
+    if (widget.avatarUrl != null) {
+      _avatarFuture = null;
+      return;
+    }
+    final client = Supabase.instance.client;
+    final currentUser = client.auth.currentUser;
+    if (currentUser == null) {
+      _avatarFuture = null;
+      return;
+    }
+    _avatarFuture = client
+        .from('profiles')
+        .select('avatar_url')
+        .eq('id', currentUser.id)
+        .maybeSingle();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: widget.onTap,
       child: Container(
         width: 44,
         height: 44,
@@ -228,25 +269,20 @@ class _ProfileSettingButton extends StatelessWidget {
   }
 
   Widget _buildAvatar() {
-    if (avatarUrl != null) {
-      if (avatarUrl!.isEmpty) return _placeholderAvatar();
+    final url = widget.avatarUrl;
+    if (url != null) {
+      if (url.isEmpty) return _placeholderAvatar();
       return Image.network(
-        avatarUrl!,
+        url,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => _placeholderAvatar(),
       );
     }
 
-    final client = Supabase.instance.client;
-    final currentUser = client.auth.currentUser;
-    if (currentUser == null) return _placeholderAvatar();
+    if (_avatarFuture == null) return _placeholderAvatar();
 
     return FutureBuilder<Map<String, dynamic>?>(
-      future: client
-          .from('profiles')
-          .select('avatar_url')
-          .eq('id', currentUser.id)
-          .maybeSingle(),
+      future: _avatarFuture,
       builder: (context, snapshot) {
         final fetchedUrl = snapshot.data?['avatar_url'] as String?;
         if (fetchedUrl == null || fetchedUrl.isEmpty) {
