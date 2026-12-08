@@ -91,15 +91,17 @@ Widget loginBody(
                                         borderWidth: _kBorderWidth,
                                         borderRadius: _kRadius,
                                     ),
-                                    child: TextField(
-                                        controller: emailController,
-                                        keyboardType: TextInputType.emailAddress,
-                                        textAlignVertical: TextAlignVertical.center,
-                                        decoration: const InputDecoration(
-                                            hintText: 'your@email.com',
-                                            hintStyle: TextStyle(color: Color(0xFF94A3B8)),
-                                            border: InputBorder.none,
-                                            contentPadding: EdgeInsets.symmetric(horizontal: 16),
+                                    child: Center(
+                                        child: TextField(
+                                            controller: emailController,
+                                            keyboardType: TextInputType.emailAddress,
+                                            decoration: const InputDecoration(
+                                                isDense: true,
+                                                hintText: 'your@email.com',
+                                                hintStyle: TextStyle(color: Color(0xFF94A3B8)),
+                                                border: InputBorder.none,
+                                                contentPadding: EdgeInsets.symmetric(horizontal: 16),
+                                            ),
                                         ),
                                     ),
                                 ),
