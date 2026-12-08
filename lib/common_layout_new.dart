@@ -51,6 +51,16 @@ class _CommonLayoutNewState extends State<CommonLayoutNew> {
   }
 
   @override
+  void didUpdateWidget(covariant CommonLayoutNew oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // myRoleが変わった場合に追従させないと、権限変更後も古いモードのヘッダー/
+    // フッターが表示されたままになる（initStateは最初の1回しか呼ばれないため）。
+    if (oldWidget.myRole != widget.myRole) {
+      _mode = widget.myRole == 0 ? AppMode.admin : AppMode.member;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _backgroundColor,

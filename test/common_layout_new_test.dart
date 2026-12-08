@@ -93,4 +93,34 @@ void main() {
 
     expect(find.text('閲覧権限がありません（管理者のみ利用可能）'), findsOneWidget);
   });
+
+  testWidgets('myRoleが後から変わると表示モードも追従する', (tester) async {
+    Color adminSwitchColor() {
+      final container = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(CommonHeaderNew.adminSwitchKey),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return (container.decoration! as BoxDecoration).color!;
+    }
+
+    await tester.pumpWidget(
+      buildTestableWidget(
+        const CommonLayoutNew(body: Text('dummy body'), myRole: 0),
+      ),
+    );
+    expect(adminSwitchColor(), const Color(0xFF2563EB)); // 管理者モードが選択中
+
+    // 同じウィジェットツリーのままmyRoleだけをメンバーに変更する（再生成ではなくdidUpdateWidget経由）。
+    await tester.pumpWidget(
+      buildTestableWidget(
+        const CommonLayoutNew(body: Text('dummy body'), myRole: 1),
+      ),
+    );
+
+    expect(adminSwitchColor(), const Color(0xFFD1D5DA)); // メンバーモードに追従している
+  });
 }
