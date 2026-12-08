@@ -22,6 +22,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  bool _obscurePassword = true;
 
   @override
   void initState() {
@@ -55,6 +56,8 @@ class _LoginPageState extends State<LoginPage> {
       emailController: emailController,
       passwordController: passwordController,
       isLoading: isLoading,
+      obscurePassword: _obscurePassword,
+      onToggleObscure: () => setState(() => _obscurePassword = !_obscurePassword),
       onLoginPressed: () async {
         // 再描画が間に合わず連打で呼ばれた場合、誤った失敗メッセージを出さず黙って無視する
         if (context.read<AuthViewModel>().state.isLoading) return;
