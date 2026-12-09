@@ -17,8 +17,7 @@ Widget createAccountBody(
   ) {
   return Scaffold(
     backgroundColor: const Color(0xFFf8f6f6),
-    body: SafeArea(
-      child: SingleChildScrollView(
+    body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch, 
           children: [
@@ -224,7 +223,6 @@ Widget createAccountBody(
             ),
           ],
         ),
-      ),
     ),
   );
 }
