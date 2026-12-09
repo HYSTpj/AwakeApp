@@ -10,7 +10,14 @@ import '../group/group_list_page.dart';
 import 'login_page.dart';
 
 class CreateAccountProfile extends StatefulWidget {
-  const CreateAccountProfile({super.key});
+  final VoidCallback? onReturnToLogin;
+  final VoidCallback? onProfileCreated;
+
+  const CreateAccountProfile({
+    super.key,
+    this.onReturnToLogin,
+    this.onProfileCreated,
+  });
 
   @override
   State<CreateAccountProfile> createState() => _CreateAccountProfileState();
@@ -95,10 +102,14 @@ class _CreateAccountProfileState extends State<CreateAccountProfile> {
     if (!mounted) return;
 
     if (success) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const GroupListPage()),
-      );
+      if (widget.onProfileCreated != null) {
+        widget.onProfileCreated!();
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const GroupListPage()),
+        );
+      }
     } else {
       final errorMsg = authViewModel.state.errorMessage ?? 'プロフィールの保存に失敗しました';
       _showSnackBar(errorMsg);
@@ -106,9 +117,13 @@ class _CreateAccountProfileState extends State<CreateAccountProfile> {
   }
 
   void _returnToLogin() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginPage()),
-    );
+    if (widget.onReturnToLogin != null) {
+      widget.onReturnToLogin!();
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+      );
+    }
   }
 }
