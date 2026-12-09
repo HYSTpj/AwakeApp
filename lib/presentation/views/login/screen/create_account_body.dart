@@ -45,14 +45,12 @@ Widget createAccountBody(
                   ),
                   
                   const SizedBox(height: 24),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'USER NAME',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 12,
-                      ),
+                  const Text(
+                    'USER NAME',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
                     ),
                   ),
                   
@@ -84,14 +82,12 @@ Widget createAccountBody(
                   ),
 
                   const SizedBox(height: 24),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'PROFILE PICTURE',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 12,
-                      ),
+                  const Text(
+                    'PROFILE PICTURE',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
                     ),
                   ),
 
