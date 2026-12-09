@@ -61,11 +61,15 @@ Widget createAccountBody(
 
                   // ユーザーネーム入力欄
                   Container(
-                    width: double.infinity, // 💡 固定320から画面幅いっぱいに変更
+                    width: double.infinity,
                     height: 48,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       border: Border.all(color: const Color(0xFF6B7280)),
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black, offset: Offset(4, 4)),
+                      ],
                     ),
                     child: TextField(
                       controller: userNameController,
@@ -102,6 +106,9 @@ Widget createAccountBody(
                       color: Colors.white,
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.black, width: 2),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black, offset: Offset(4, 4)),
+                      ],
                       image: pickedImage != null
                           ? DecorationImage(
                               image: kIsWeb
@@ -124,15 +131,18 @@ Widget createAccountBody(
                     width: double.infinity,
                     height: 48,
                     padding: EdgeInsets.zero,
-                    decoration: hardShadowDecoration(color: Colors.white),
+                    decoration: hardShadowDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: ElevatedButton(
                       onPressed: isLoading ? null : onUploadImagePressed,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         shadowColor: Colors.transparent,
                         padding: EdgeInsets.zero,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.zero,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                       child: const Text(
@@ -152,15 +162,20 @@ Widget createAccountBody(
                   // CREATE ACCOUNTボタン
                   Container(
                     width: double.infinity,
-                    height: 52, // 💡 少し高さを出して押しやすく
-                    decoration: hardShadowDecoration(showBorder: false),
+                    height: 52,
+                    decoration: hardShadowDecoration(
+                      showBorder: false,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: ElevatedButton(
                       onPressed: isLoading ? null : onCreateAccountPressed,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: kBrandOrange,
                         foregroundColor: Colors.white,
-                        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                        side: const BorderSide(color: Colors.black, width: 1),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          side: const BorderSide(color: Colors.black, width: 1),
+                        ),
                         elevation: 0,
                       ),
                       child: LoadingButtonLabel(
@@ -177,16 +192,19 @@ Widget createAccountBody(
                   Container(
                     width: double.infinity,
                     height: 48,
-                    decoration: hardShadowDecoration(color: Colors.white),
+                    decoration: hardShadowDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: ElevatedButton(
                       onPressed: isLoading
                           ? null
-                          : onReturnToLoginPressed, // 処理中は戻る操作を無効化
+                          : onReturnToLoginPressed,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         shadowColor: Colors.transparent,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.zero,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                       child: Text(
