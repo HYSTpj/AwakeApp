@@ -17,9 +17,9 @@ class CreateAccountPage extends StatefulWidget {
 }
 
 class _CreateAccountPageState extends State<CreateAccountPage> {
-  // テキスト（メール・パスワード）入力を取得・操作するためのコントローラー作成
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -38,6 +38,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       emailController: emailController,
       passwordController: passwordController,
       isLoading: isLoading,
+      obscurePassword: _obscurePassword,
+      onToggleObscure: () => setState(() => _obscurePassword = !_obscurePassword),
       onRegisterPressed: () async {
         // 再描画が間に合わず連打で呼ばれた場合、誤った失敗メッセージを出さず黙って無視する
         if (context.read<AuthViewModel>().state.isLoading) return;
