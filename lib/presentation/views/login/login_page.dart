@@ -11,6 +11,8 @@ import 'create_profile_page.dart';
 import 'screen/login_body.dart';
 import 'screen/signup_body.dart';
 
+enum _AuthStep { login, signup, createProfile }
+
 // ログイン機能
 class LoginPage extends StatefulWidget {
   final String? message;
@@ -26,7 +28,7 @@ class _LoginPageState extends State<LoginPage> {
   final signupPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureSignupPassword = true;
-  bool _showSignup = false;
+  _AuthStep _step = _AuthStep.login;
 
   @override
   void initState() {
@@ -52,14 +54,24 @@ class _LoginPageState extends State<LoginPage> {
     final authViewModel = context.watch<AuthViewModel>();
     final isLoading = authViewModel.state.isLoading;
 
-    if (_showSignup) {
+    if (_step == _AuthStep.createProfile) {
+      return CreateAccountProfile(
+        onReturnToLogin: () => setState(() => _step = _AuthStep.login),
+        onProfileCreated: () => Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const GroupListPage()),
+        ),
+      );
+    }
+
+    if (_step == _AuthStep.signup) {
       return SignupBody(
         emailController: emailController,
         passwordController: signupPasswordController,
         isLoading: isLoading,
         obscurePassword: _obscureSignupPassword,
         onToggleObscure: () => setState(() => _obscureSignupPassword = !_obscureSignupPassword),
-        onReturnToLoginPressed: () => setState(() => _showSignup = false),
+        onReturnToLoginPressed: () => setState(() => _step = _AuthStep.login),
         onRegisterPressed: () async {
           if (context.read<AuthViewModel>().state.isLoading) return;
 
@@ -79,10 +91,7 @@ class _LoginPageState extends State<LoginPage> {
           if (!context.mounted) return;
 
           if (success) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const CreateAccountProfile()),
-            );
+            setState(() => _step = _AuthStep.createProfile);
           } else if (vm.state.isEmailConfirmationPending) {
             showDialog(
               context: context,
@@ -147,7 +156,7 @@ class _LoginPageState extends State<LoginPage> {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMsg)));
         }
       },
-      onCreateAccountPressed: () => setState(() => _showSignup = true),
+      onCreateAccountPressed: () => setState(() => _step = _AuthStep.signup),
     );
   }
 }
