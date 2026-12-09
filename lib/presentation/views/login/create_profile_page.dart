@@ -7,6 +7,7 @@ import '../../../config/validation_rules.dart';
 import 'screen/create_account_body.dart';
 import '../../viewmodels/auth_view_model.dart';
 import '../group/group_list_page.dart';
+import 'login_page.dart';
 
 class CreateAccountProfile extends StatefulWidget {
   const CreateAccountProfile({super.key});
@@ -105,6 +106,9 @@ class _CreateAccountProfileState extends State<CreateAccountProfile> {
   }
 
   void _returnToLogin() {
-    Navigator.pop(context); // ログイン画面に戻る
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+    );
   }
 }
