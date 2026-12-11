@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../common_layout_new.dart';
+import '../../../../models/group.dart';
+import '../../../viewmodels/group_view_model.dart';
 
 /// グループ一覧画面（新UI版 / common）。
-///
-/// Phase1（#233）のため、ダミーデータで表示する。
-/// ViewModelおよびデータ接続は対象外。
 ///
 /// 将来のイベント選択対応:
 /// - [_selectedEventId] / [_selectedEventTitle] を setState で更新する
@@ -18,28 +18,59 @@ class GroupListPageNew extends StatefulWidget {
   static const Key noGroupSelectedHintKey = Key('group_list_new_no_group_hint');
   static const Key groupSelectedContentKey = Key('group_list_new_group_content');
 
-  static const List<DummyGroup> dummyGroups = [
-    DummyGroup(id: 'group-1', name: 'チームA', invitationCode: 'DUMMY01'),
-    DummyGroup(id: 'group-2', name: 'チームB', invitationCode: 'DUMMY02'),
-  ];
-
   @override
   State<GroupListPageNew> createState() => _GroupListPageNewState();
 }
 
 class _GroupListPageNewState extends State<GroupListPageNew> {
-  String? _selectedGroupId;
-  String? _selectedGroupName;
+  late final GroupViewModel _viewModel;
+
+  Group? _selectedGroup;
 
   // 将来のイベント選択で使用する
   String? _selectedEventId;
   String? _selectedEventTitle;
 
+  bool _isShowingError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = context.read<GroupViewModel>();
+    _viewModel.addListener(_onViewModelUpdated);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _viewModel.loadGroups());
+  }
+
+  @override
+  void dispose() {
+    _viewModel.removeListener(_onViewModelUpdated);
+    super.dispose();
+  }
+
+  void _onViewModelUpdated() {
+    if (!mounted) return;
+
+    final errorMessage = _viewModel.state.errorMessage;
+    if (errorMessage != null && !_isShowingError) {
+      _isShowingError = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(errorMessage)))
+            .closed
+            .then((_) => _isShowingError = false);
+        _viewModel.clearError();
+      });
+    }
+
+    // groups / isLoading の変化を画面に反映するために再描画をトリガーする
+    setState(() {});
+  }
+
   void _onGroupSelected(String groupId) {
-    final group = GroupListPageNew.dummyGroups.firstWhere((g) => g.id == groupId);
+    final group = _viewModel.state.groups.firstWhere((g) => g.id == groupId);
     setState(() {
-      _selectedGroupId = group.id;
-      _selectedGroupName = group.name;
+      _selectedGroup = group;
       // グループ切替時はイベント選択をリセットする
       _selectedEventId = null;
       _selectedEventTitle = null;
@@ -49,27 +80,31 @@ class _GroupListPageNewState extends State<GroupListPageNew> {
   @override
   Widget build(BuildContext context) {
     return CommonLayoutNew(
-      groupId: _selectedGroupId,
-      groupName: _selectedGroupName,
+      groupId: _selectedGroup?.id,
+      groupName: _selectedGroup?.groupName,
       eventId: _selectedEventId,
       eventTitle: _selectedEventTitle,
-      myRole: 0, // ダミー: 管理者
-      body: _buildBody(context),
+      myRole: _selectedGroup?.role,
+      body: _buildBody(),
     );
   }
 
-  Widget _buildBody(BuildContext context) {
+  Widget _buildBody() {
+    if (_viewModel.state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     return Column(
       children: [
         _GroupDropdown(
-          selectedGroupId: _selectedGroupId,
-          groups: GroupListPageNew.dummyGroups,
+          selectedGroupId: _selectedGroup?.id,
+          groups: _viewModel.state.groups,
           onSelected: _onGroupSelected,
         ),
         Expanded(
-          child: _selectedGroupId == null
+          child: _selectedGroup == null
               ? _NoGroupSelectedHint()
-              : _GroupSelectedContent(groupName: _selectedGroupName!),
+              : _GroupSelectedContent(groupName: _selectedGroup!.groupName),
         ),
       ],
     );
@@ -84,7 +119,7 @@ class _GroupDropdown extends StatelessWidget {
   });
 
   final String? selectedGroupId;
-  final List<DummyGroup> groups;
+  final List<Group> groups;
   final ValueChanged<String> onSelected;
 
   @override
@@ -121,7 +156,7 @@ class _GroupDropdown extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    group.name,
+                    group.groupName,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -175,17 +210,4 @@ class _GroupSelectedContent extends StatelessWidget {
       child: Text('イベント一覧（未実装）: $groupName'),
     );
   }
-}
-
-/// ダミーグループデータ。
-class DummyGroup {
-  const DummyGroup({
-    required this.id,
-    required this.name,
-    required this.invitationCode,
-  });
-
-  final String id;
-  final String name;
-  final String invitationCode;
 }
