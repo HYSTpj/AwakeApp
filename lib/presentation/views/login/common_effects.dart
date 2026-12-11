@@ -10,12 +10,15 @@ BoxDecoration hardShadowDecoration({
   Color borderColor = Colors.black,
   double borderWidth = 1,
   bool showBorder = true,
+  BorderRadius borderRadius = BorderRadius.zero,
+  Offset shadowOffset = const Offset(4, 4),
 }) {
   return BoxDecoration(
     color: color,
+    borderRadius: borderRadius,
     border: showBorder ? Border.all(color: borderColor, width: borderWidth) : null,
-    boxShadow: const [
-      BoxShadow(color: Colors.black, offset: Offset(4, 4)),
+    boxShadow: [
+      BoxShadow(color: Colors.black, offset: shadowOffset),
     ],
   );
 }
