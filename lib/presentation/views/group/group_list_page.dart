@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/repositories/group_repository.dart';
 import '../../../../models/group.dart';
 import '../../viewmodels/group_view_model.dart';
 import '../../../common_layout.dart';
@@ -43,16 +42,14 @@ class _GroupListPageState extends State<GroupListPage> {
     // initialGroupId が渡されている場合は初期選択
     if (widget.initialGroupId != null && mounted) {
       final groups = _viewModel.state.groups;
-      if (groups.any((g) => g.id == widget.initialGroupId)) {
-        final role = await _fetchUserRole(widget.initialGroupId!);
-        if (mounted && role != null) {
-          final g = groups.firstWhere(
-            (element) => element.id == widget.initialGroupId,
-          );
+      final matched = groups.where((g) => g.id == widget.initialGroupId);
+      if (matched.isNotEmpty) {
+        final g = matched.first;
+        if (g.role != null) {
           setState(() {
             selectedGroupId = widget.initialGroupId;
             selectedGroupName = g.groupName;
-            myRole = role;
+            myRole = g.role;
           });
         }
       }
@@ -84,16 +81,6 @@ class _GroupListPageState extends State<GroupListPage> {
     }
 
     setState(() {});
-  }
-
-  Future<int?> _fetchUserRole(String groupId) async {
-    try {
-      final role = await context.read<GroupRepository>().getRole(groupId);
-      return role;
-    } catch (e) {
-      debugPrint('ロール取得エラー: $e');
-      return null;
-    }
   }
 
   @override
@@ -220,8 +207,10 @@ class _GroupListPageState extends State<GroupListPage> {
                             });
                           }
                         } else {
-                          final int? role = await _fetchUserRole(value);
-                          if (!context.mounted) return;
+                          final targetGroup = groups.firstWhere(
+                            (g) => g.id == value,
+                          );
+                          final int? role = targetGroup.role;
 
                           // ロールが取得できない場合は管理者(0)に偽装せずエラー表示
                           if (role == null) {
@@ -234,10 +223,6 @@ class _GroupListPageState extends State<GroupListPage> {
                             );
                             return;
                           }
-
-                          final targetGroup = groups.firstWhere(
-                            (g) => g.id == value,
-                          );
 
                           // 一般メンバー（role == 1）
                           if (role == 1) {
