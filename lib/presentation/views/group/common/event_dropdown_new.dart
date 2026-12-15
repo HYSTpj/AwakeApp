@@ -29,14 +29,18 @@ class EventDropdownNew extends StatelessWidget {
   /// - [Event] ごとに [DropdownMenuItem] を生成すること
   /// - イベント名が長い場合は 2 行に折り返せるよう maxLines: 2 を指定すること
   ///
-  // TODO: 以下のメソッドを実装してください
   List<DropdownMenuItem<String>> _buildItems() {
     if (!enabled) return [];
-
-    // TODO: events を DropdownMenuItem<String> のリストに変換して return する
-    //       各 DropdownMenuItem の value は event.id、child は event.title を表示する Text
-    //       ヒント: group_dropdown_new.dart の items の作り方を参考にしてください
-    throw UnimplementedError('_buildItems() を実装してください');
+    return events.map((event) {
+      return DropdownMenuItem<String>(
+        value: event.id,
+        child: Text(
+          event.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
+    }).toList();
   }
 
   @override

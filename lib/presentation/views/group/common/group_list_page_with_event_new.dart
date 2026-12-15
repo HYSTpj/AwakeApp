@@ -83,9 +83,11 @@ class _GroupListPageWithEventNewState
   ///
   // TODO: 以下のメソッドを実装してください
   void _onGroupSelected(Group group) {
-    // TODO: setState を使って _selectedGroup と _selectedEvent を更新する
-    // TODO: _eventViewModel.loadEvents(group.id) を呼ぶ
-    throw UnimplementedError('_onGroupSelected() を実装してください');
+    setState(() {
+      _selectedGroup = group;
+      _selectedEvent = null;
+    });
+    _eventViewModel.loadEvents(group.id);
   }
 
   /// イベントが選択されたときの処理。
@@ -94,8 +96,9 @@ class _GroupListPageWithEventNewState
   ///
   // TODO: 以下のメソッドを実装してください
   void _onEventSelected(Event event) {
-    // TODO: setState を使って _selectedEvent を更新する
-    throw UnimplementedError('_onEventSelected() を実装してください');
+    setState(() {
+      _selectedEvent = event;
+    });
   }
 
   @override
@@ -160,10 +163,15 @@ class _GroupListPageWithEventNewState
   ///
   // TODO: 以下のメソッドを実装してください
   Widget _buildContent() {
-    // TODO: _selectedGroup が null かどうかで表示を切り替える
-    //       null の場合: Center + Key(noGroupSelectedHintKey) + 「グループを選択してください」
-    //       非null の場合: Center + Key(groupSelectedContentKey) + 「イベント一覧（未実装）」
-    //       ヒント: group_list_page_new.dart の _NoGroupSelectedHint / _GroupSelectedContent を参考に
-    throw UnimplementedError('_buildContent() を実装してください');
+    if (_selectedGroup == null) {
+      return const Center(
+        key: GroupListPageWithEventNew.noGroupSelectedHintKey,
+        child: Text('グループを選択してください'),
+      );
+    }
+    return const Center(
+      key: GroupListPageWithEventNew.groupSelectedContentKey,
+      child: Text('イベント一覧（未実装）'),
+    );
   }
 }

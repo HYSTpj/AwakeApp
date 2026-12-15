@@ -88,55 +88,76 @@ void main() {
   }
 
   group('GroupListPageWithEventNew', () {
-    // TODO: テストケース①
-    // 「初期表示: グループドロップダウンが表示される」
-    // ヒント: group_list_page_new_test.dart の書き方を参考に
     testWidgets('初期表示: グループドロップダウンが表示される', (tester) async {
-      // TODO: ここを実装してください
-      // 1. buildWidget() をポンプする
-      // 2. pumpAndSettle() で非同期処理を待つ
-      // 3. GroupListPageWithEventNew.groupDropdownKey が存在することを expect する
-      throw UnimplementedError();
+      await tester.pumpWidget(buildWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(GroupListPageWithEventNew.groupDropdownKey), findsOneWidget);
     });
 
-    // TODO: テストケース②
-    // 「初期表示: イベントドロップダウンは操作不可（グループ未選択）」
     testWidgets('初期表示: イベントドロップダウンは操作不可', (tester) async {
-      // TODO: ここを実装してください
-      // ヒント: EventDropdownNew は enabled=false のとき onChanged が null になる
-      //         DropdownButton の onChanged が null かどうかを確認するか、
-      //         dropdownKey を tap してもイベント名が出ないことを確認する
-      throw UnimplementedError();
+      await tester.pumpWidget(buildWidget());
+      await tester.pumpAndSettle();
+
+      // グループ未選択のとき EventDropdownNew の onChanged は null になる
+      final dropdown = tester.widget<DropdownButton<String>>(
+        find.descendant(
+          of: find.byKey(GroupListPageWithEventNew.eventDropdownKey),
+          matching: find.byType(DropdownButton<String>),
+        ),
+      );
+      expect(dropdown.onChanged, isNull);
     });
 
-    // TODO: テストケース③
-    // 「グループを選択するとイベント取得が呼ばれる」
     testWidgets('グループを選択すると loadEvents が呼ばれる', (tester) async {
-      // TODO: ここを実装してください
-      // 1. buildWidget() → pumpAndSettle()
-      // 2. groupDropdownKey をタップしてドロップダウンを開く
-      // 3. testGroup.groupName をタップして選択
-      // 4. pumpAndSettle()
-      // 5. verify(() => mockEventRepository.getEvents(testGroup.id)).called(1)
-      throw UnimplementedError();
+      await tester.pumpWidget(buildWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(GroupListPageWithEventNew.groupDropdownKey));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(testGroup.groupName).last);
+      await tester.pumpAndSettle();
+
+      verify(() => mockEventRepository.getEvents(testGroup.id)).called(1);
     });
 
-    // TODO: テストケース④
-    // 「グループ選択後: イベントドロップダウンが操作可能になる」
     testWidgets('グループ選択後: イベントドロップダウンが操作可能になる', (tester) async {
-      // TODO: ここを実装してください
-      throw UnimplementedError();
+      await tester.pumpWidget(buildWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(GroupListPageWithEventNew.groupDropdownKey));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(testGroup.groupName).last);
+      await tester.pumpAndSettle();
+
+      final dropdown = tester.widget<DropdownButton<String>>(
+        find.descendant(
+          of: find.byKey(GroupListPageWithEventNew.eventDropdownKey),
+          matching: find.byType(DropdownButton<String>),
+        ),
+      );
+      expect(dropdown.onChanged, isNotNull);
     });
 
-    // TODO: テストケース⑤
-    // 「イベントを選択するとコンテンツエリアが表示される」
     testWidgets('グループ・イベントを選択するとコンテンツが表示される', (tester) async {
-      // TODO: ここを実装してください
-      // 1. グループ選択 → pumpAndSettle()
-      // 2. eventDropdownKey をタップ
-      // 3. testEvent.title をタップして選択
-      // 4. GroupListPageWithEventNew.groupSelectedContentKey が存在することを expect
-      throw UnimplementedError();
+      await tester.pumpWidget(buildWidget());
+      await tester.pumpAndSettle();
+
+      // グループ選択
+      await tester.tap(find.byKey(GroupListPageWithEventNew.groupDropdownKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(testGroup.groupName).last);
+      await tester.pumpAndSettle();
+
+      // イベント選択
+      await tester.tap(find.byKey(GroupListPageWithEventNew.eventDropdownKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(testEvent.title).last);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(GroupListPageWithEventNew.groupSelectedContentKey), findsOneWidget);
     });
   });
 }
