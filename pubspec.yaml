@@ -11,7 +11,7 @@ version: 1.0.0+1
 
 # 環境設定
 environment:
-  sdk: ^3.11.1
+  sdk: ^3.13.0
 
 dependencies:
   # Flutter本体の機能を使うためのパッケージ
@@ -21,37 +21,39 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  flutter_datetime_picker_plus: ^2.2.0
-  cupertino_icons: ^1.0.8
-  supabase_flutter: ^2.12.0
-  geolocator: ^14.0.2
-  google_maps_flutter: ^2.16.0
-  geocoding: ^4.0.0
-  http: ^1.6.0
-  intl: ^0.20.2
+  # Flutter本体から分離されたMaterialデザインのパッケージ
+  material_ui: ^1.14.0
+
+  flutter_datetime_picker_plus: ^3.0.1
+  cupertino_icons: ^2.0.0
+  supabase_flutter: ^2.18.6
+  geolocator: ^14.2.0
+  google_maps_flutter: ^2.20.1
+  geocoding: ^5.1.0
+  http: ^1.7.0
+  intl: ^0.20.3
   qr_flutter: ^4.1.0
-  mobile_scanner: ^7.2.0
-  crypto: ^3.0.7
-  image_cropper: ^11.0.0
-  image_picker: ^1.2.1
-  alarm: ^5.2.1
-  vibration: ^3.2.1
-  drift: ^2.32.1
-  sqlite3_flutter_libs: ^0.5.20
-  path_provider: ^2.1.2
-  path: ^1.9.0
-  provider: ^6.1.5+1
+  mobile_scanner: ^7.5.1
+  crypto: ^3.0.8
+  image_cropper: ^14.1.0
+  image_picker: ^1.2.4
+  alarm: ^5.15.0
+  vibration: ^3.3.0
+  drift: ^2.36.0
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  provider: ^6.1.6
 
 # 開発用ツール
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  drift_dev: ^2.14.1
-  build_runner: ^2.4.8
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
   flutter_launcher_icons: ^0.14.4
   mocktail: ^1.0.5
-  geocoding_platform_interface: ^3.2.0
+  geocoding_platform_interface: ^5.1.0
 
 # 以下のセクションは，Flutterパッケージに特化した内容
 flutter:

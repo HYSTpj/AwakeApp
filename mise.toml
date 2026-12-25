@@ -1,0 +1,43 @@
+# 開発環境のセットアップ: `mise trust && mise install && mise run setup`
+# Flutterのバージョンはここではなく .fvmrc（fvm）で管理する
+
+[tools]
+# CI（.github/workflows/ci.yml）のJavaと同じメジャーバージョンにする
+java = "temurin-21"
+"github:leoafarias/fvm" = "4.4.0"
+
+[tasks.setup]
+description = "開発環境をまとめてセットアップする（何度実行してもよい）"
+run = [
+  { task = "setup:flutter" },
+  { task = "setup:env" },
+  { task = "setup:deps" },
+]
+
+[tasks."setup:flutter"]
+description = ".fvmrc のFlutterを入れ、AndroidビルドでmiseのJDKを使う"
+run = [
+  "fvm install --skip-pub-get",
+  # パッチ更新でパスが変わらないよう、メジャーバージョンのリンクを指定する
+  # （Flutterのユーザー全体の設定なので、他のプロジェクトにも効く）
+  'fvm flutter config --jdk-dir "$(dirname "$(mise where java)")/temurin-21"',
+]
+
+[tasks."setup:env"]
+description = "設定ファイルの雛形をコピーする（既にあれば上書きしない）"
+run = '''
+copy_template() {
+  if [ -e "$2" ]; then
+    echo "スキップ: $2 は既にあります"
+  else
+    cp "$1" "$2"
+    echo "作成: $2 （中の値を書き換えてください）"
+  fi
+}
+copy_template env/env.example.json env/dev.json
+copy_template ios/Flutter/Secrets.xcconfig.example ios/Flutter/Secrets.xcconfig
+'''
+
+[tasks."setup:deps"]
+description = "Flutterの依存パッケージを取得する"
+run = "fvm flutter pub get"

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../style/app_color.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
@@ -194,7 +194,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
     final currentGeneration = ++_searchGeneration;
 
     try {
-      final locations = await locationFromAddress(query);
+      final locations = await Geocoding().locationFromAddress(query);
 
       // 非同期待機中に地名が変更された、または別の検索が走った場合は破棄
       if (!mounted) return;

@@ -75,7 +75,7 @@ class LateReportViewModel extends ChangeNotifier {
       latitude = position.latitude;
       longitude = position.longitude;
 
-      List<Placemark> placemarks = await placemarkFromCoordinates(
+      List<Placemark> placemarks = await Geocoding().placemarkFromCoordinates(
         position.latitude,
         position.longitude,
       );

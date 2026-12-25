@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding_platform_interface/geocoding_platform_interface.dart';
@@ -18,11 +18,19 @@ class MockAdminEventRepository extends Mock implements AdminEventRepository {}
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
-class MockGeocodingPlatform extends GeocodingPlatform {
+class MockGeocodingPlatformFactory extends GeocodingPlatformFactory {
+  @override
+  Geocoding createGeocoding(GeocodingCreationParams params) =>
+      MockGeocoding(params);
+}
+
+class MockGeocoding extends Geocoding {
+  MockGeocoding(super.params) : super.implementation();
+
   @override
   Future<List<Location>> locationFromAddress(
     String address, {
-    String? localeIdentifier,
+    Locale? locale,
   }) async {
     await Future.delayed(const Duration(milliseconds: 100));
     return [
@@ -51,7 +59,7 @@ AuthViewModel createMockAuthViewModel() {
 
 void setupTestEnvironment() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  GeocodingPlatform.instance = MockGeocodingPlatform();
+  GeocodingPlatformFactory.instance = MockGeocodingPlatformFactory();
 
   setUpAll(() async {
     const channel = MethodChannel('plugins.flutter.io/shared_preferences');
