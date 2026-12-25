@@ -13,10 +13,21 @@ sealed class AuthOutcome {
   const AuthOutcome();
 }
 
+/// 翻訳可能な認証エラーの種別。表示文言への変換は View 側で行う
+enum AuthError {
+  invalidCredentials,
+  emailAlreadyRegistered,
+  notLoggedIn,
+  generic,
+}
+
 // 通常の失敗（メール/パスワード不正など）
 class AuthFailed extends AuthOutcome {
+  // 多言語対応済みの画面（ログイン系）が翻訳に使うエラー種別
+  final AuthError error;
+  // 多言語未対応の画面（プロフィール系）がそのまま表示する日本語メッセージ
   final String message;
-  const AuthFailed(this.message);
+  const AuthFailed(this.message, {this.error = AuthError.generic});
 }
 
 // サインアップ後、メール確認待ちであることを示す（失敗ではない）
@@ -46,6 +57,12 @@ class AuthState {
 
   // 既存画面（LoginPage, CreateAccountPage）との後方互換用ゲッター
   bool get isLoading => isAuthActionLoading || isProfileLoading;
+
+  // 通常の失敗時のエラー種別（失敗でなければ null）
+  AuthError? get error => switch (outcome) {
+    AuthFailed(:final error) => error,
+    _ => null,
+  };
 
   String? get authErrorMessage => switch (outcome) {
     AuthFailed(:final message) => message,
@@ -290,7 +307,7 @@ class AuthViewModel extends ChangeNotifier {
       _state = _state.copyWith(
         isAuthActionLoading: false,
         isProfileLoading: false,
-        outcome: AuthFailed(_toUserMessage(e)),
+        outcome: AuthFailed(_toUserMessage(e), error: _toAuthError(e)),
       );
       notifyListeners();
       return false;
@@ -365,7 +382,7 @@ class AuthViewModel extends ChangeNotifier {
       debugPrint('パスワード変更でエラーが発生しました: $e');
       _state = _state.copyWith(
         isAuthActionLoading: false,
-        outcome: AuthFailed(_toUserMessage(e)),
+        outcome: AuthFailed(_toUserMessage(e), error: _toAuthError(e)),
       );
       notifyListeners();
       return false;
@@ -396,12 +413,28 @@ class AuthViewModel extends ChangeNotifier {
       debugPrint('アカウント削除中にエラーが発生しました: $e');
       _state = _state.copyWith(
         isAuthActionLoading: false,
-        outcome: AuthFailed(_toUserMessage(e)),
+        outcome: AuthFailed(_toUserMessage(e), error: _toAuthError(e)),
       );
       notifyListeners();
       return false;
     }
   }
+}
+
+/// Supabase の例外を翻訳可能なエラー種別に変換
+AuthError _toAuthError(Object error) {
+  if (error is AuthException) {
+    switch (error.message) {
+      case 'Invalid login credentials':
+        return AuthError.invalidCredentials;
+      case 'User already registered':
+        return AuthError.emailAlreadyRegistered;
+      case 'ログインしていません':
+      case '認証セッションがありません':
+        return AuthError.notLoggedIn;
+    }
+  }
+  return AuthError.generic;
 }
 
 /// エラーメッセージをユーザー向け日本語に変換

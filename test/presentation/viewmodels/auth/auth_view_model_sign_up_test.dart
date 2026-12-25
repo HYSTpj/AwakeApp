@@ -55,6 +55,7 @@ void main() {
       expect(viewModel.state.user, isNull);
       expect(viewModel.state.isLoading, isFalse);
       expect(viewModel.state.errorMessage, equals('このメールアドレスは既に登録されています'));
+      expect(viewModel.state.error, AuthError.emailAlreadyRegistered);
       expect(viewModel.state.isEmailConfirmationPending, isFalse);
     });
 
@@ -76,6 +77,7 @@ void main() {
         viewModel.state.errorMessage,
         equals('エラーが発生しました。しばらくしてから再度お試しください'),
       );
+      expect(viewModel.state.error, AuthError.generic);
       expect(viewModel.state.errorMessage, isNot(contains('AuthException')));
       expect(
         viewModel.state.errorMessage,
@@ -101,6 +103,7 @@ void main() {
         expect(result, isFalse);
         expect(viewModel.state.user, isNull);
         expect(viewModel.state.isLoading, isFalse);
+        expect(viewModel.state.error, isNull);
         expect(viewModel.state.errorMessage, isNull);
         expect(viewModel.state.isEmailConfirmationPending, isTrue);
       },

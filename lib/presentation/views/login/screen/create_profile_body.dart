@@ -11,6 +11,7 @@ Widget createAccountBody(
   required VoidCallback onReturnToLoginPressed,
   required TextEditingController userNameController,
   required dynamic pickedImage,
+  bool isLoading = false,
 }) {
   return Scaffold(
     backgroundColor: const Color(0xFFf8f6f6),
@@ -191,7 +192,7 @@ Widget createAccountBody(
                         ],
                       ),
                       child: ElevatedButton(
-                        onPressed: onCreateAccountPressed,
+                        onPressed: isLoading ? null : onCreateAccountPressed,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFEC5B13),
                           foregroundColor: Colors.white,

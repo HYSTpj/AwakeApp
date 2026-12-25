@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter_application_1/data/repositories/auth_repository.dart';
 import 'package:flutter_application_1/presentation/viewmodels/auth_view_model.dart';
@@ -19,12 +20,15 @@ void main() {
     viewModel = AuthViewModel(mockAuthRepository);
   });
 
-  Future<void> pumpSignupPage(WidgetTester tester) async {
+  Future<void> pumpSignupPage(
+    WidgetTester tester, {
+    Locale locale = const Locale('ja'),
+  }) async {
     await tester.pumpWidget(
       ChangeNotifierProvider<AuthViewModel>.value(
         value: viewModel,
-        child: const MaterialApp(
-          locale: Locale('ja'),
+        child: MaterialApp(
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: CreateAccountPage(),
@@ -89,5 +93,41 @@ void main() {
     await tester.pump();
 
     expect(find.text('メールアドレスとパスワードを入力してください'), findsOneWidget);
+  });
+
+  testWidgets('英語表示で未入力時にバリデーションメッセージが表示されること', (tester) async {
+    await pumpSignupPage(tester, locale: const Locale('en'));
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'CREATE ACCOUNT'));
+    await tester.pump();
+
+    expect(
+      find.text('Please enter your email address and password'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('英語表示で登録済みメールの場合に翻訳されたエラーが表示されること', (tester) async {
+    when(
+      () => mockAuthRepository.signUp(
+        email: 'registered@example.com',
+        password: 'password123',
+      ),
+    ).thenThrow(const AuthException('User already registered'));
+    await pumpSignupPage(tester, locale: const Locale('en'));
+
+    await tester.enterText(
+      find.byType(TextField).first,
+      'registered@example.com',
+    );
+    await tester.enterText(find.byType(TextField).last, 'password123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'CREATE ACCOUNT'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(
+      find.text('This email address is already registered'),
+      findsOneWidget,
+    );
   });
 }

@@ -1,6 +1,10 @@
 {
   "loginRequiredFields": "Please enter your email address and password",
   "loginFailed": "Login failed",
+  "invalidCredentials": "The email address or password is incorrect",
+  "emailAlreadyRegistered": "This email address is already registered",
+  "authErrorGeneric": "An error occurred. Please try again later",
+  "signupFailed": "Failed to create account",
   "userNameRequired": "Please enter a username",
   "notLoggedIn": "You are not logged in",
   "profileSaveFailed": "Failed to save profile",

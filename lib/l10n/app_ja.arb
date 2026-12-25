@@ -1,6 +1,10 @@
 {
   "loginRequiredFields": "メールアドレスとパスワードを入力してください",
   "loginFailed": "ログインに失敗しました",
+  "invalidCredentials": "メールアドレスまたはパスワードが正しくありません",
+  "emailAlreadyRegistered": "このメールアドレスは既に登録されています",
+  "authErrorGeneric": "エラーが発生しました。しばらくしてから再度お試しください",
+  "signupFailed": "アカウント作成に失敗しました",
   "userNameRequired": "ユーザー名を入力してください",
   "notLoggedIn": "ログインしていません",
   "profileSaveFailed": "基本情報の保存に失敗しました",

@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 import '../../../config/validation_rules.dart';
 import 'screen/create_account_body.dart';
 import '../../viewmodels/auth_view_model.dart';
 import '../group/group_list_page.dart';
+import 'services/login_service.dart';
 
 class CreateAccountProfile extends StatefulWidget {
   const CreateAccountProfile({super.key});
@@ -45,7 +47,9 @@ class _CreateAccountProfileState extends State<CreateAccountProfile> {
 
   // スナックバー表示の処理
   void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   // 画像選択の処理
@@ -58,10 +62,7 @@ class _CreateAccountProfileState extends State<CreateAccountProfile> {
 
     final CroppedFile? croppedFile = await ImageCropper().cropImage(
       sourcePath: pickedFile.path,
-      aspectRatio: const CropAspectRatio(
-        ratioX: 1,
-        ratioY: 1,
-      ),
+      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
     );
 
     if (croppedFile == null) return;
@@ -80,6 +81,11 @@ class _CreateAccountProfileState extends State<CreateAccountProfile> {
     if (authViewModel.state.isLoading) return;
 
     final String name = _userNameController.text.trim();
+    if (name.isEmpty) {
+      _showSnackBar(AppLocalizations.of(context)!.userNameRequired);
+      return;
+    }
+    // 文字数上限などの共通ルール
     final validationError = ValidationRules.nickname(name);
     if (validationError != null) {
       _showSnackBar(validationError);
@@ -99,7 +105,11 @@ class _CreateAccountProfileState extends State<CreateAccountProfile> {
         MaterialPageRoute(builder: (context) => const GroupListPage()),
       );
     } else {
-      final errorMsg = authViewModel.state.errorMessage ?? 'プロフィールの保存に失敗しました';
+      final localizations = AppLocalizations.of(context)!;
+      final error = authViewModel.state.error;
+      final errorMsg = error == null
+          ? localizations.profileSaveFailed
+          : LoginService.localizedAuthError(localizations, error);
       _showSnackBar(errorMsg);
     }
   }
