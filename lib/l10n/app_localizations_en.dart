@@ -16,6 +16,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginFailed => 'Login failed';
 
   @override
+  String get invalidCredentials => 'The email address or password is incorrect';
+
+  @override
+  String get emailAlreadyRegistered =>
+      'This email address is already registered';
+
+  @override
+  String get authErrorGeneric => 'An error occurred. Please try again later';
+
+  @override
+  String get signupFailed => 'Failed to create account';
+
+  @override
   String get userNameRequired => 'Please enter a username';
 
   @override

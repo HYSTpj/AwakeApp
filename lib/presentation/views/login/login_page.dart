@@ -9,6 +9,7 @@ import '../../viewmodels/auth_view_model.dart';
 import '../group/group_list_page.dart';
 import 'signup_page.dart'; // アカウント作成画面への遷移に必要
 import 'screen/login_body.dart'; // ログイン画面のUIを定義したファイル
+import 'services/login_service.dart';
 
 // ログイン機能
 class LoginPage extends StatefulWidget {
@@ -65,9 +66,7 @@ class _LoginPageState extends State<LoginPage> {
         if (email.isEmpty || password.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                AppLocalizations.of(context)!.loginRequiredFields,
-              ),
+              content: Text(AppLocalizations.of(context)!.loginRequiredFields),
             ),
           );
           return;
@@ -89,9 +88,11 @@ class _LoginPageState extends State<LoginPage> {
             MaterialPageRoute(builder: (context) => const GroupListPage()),
           );
         } else {
-          final errorMsg =
-            authViewModel.state.errorMessage ??
-            AppLocalizations.of(context)!.loginFailed;
+          final localizations = AppLocalizations.of(context)!;
+          final error = authViewModel.state.error;
+          final errorMsg = error == null
+              ? localizations.loginFailed
+              : LoginService.localizedAuthError(localizations, error);
           debugPrint("ログイン失敗: $errorMsg");
           ScaffoldMessenger.of(
             context,

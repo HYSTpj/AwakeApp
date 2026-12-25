@@ -15,6 +15,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loginFailed => 'ログインに失敗しました';
 
   @override
+  String get invalidCredentials => 'メールアドレスまたはパスワードが正しくありません';
+
+  @override
+  String get emailAlreadyRegistered => 'このメールアドレスは既に登録されています';
+
+  @override
+  String get authErrorGeneric => 'エラーが発生しました。しばらくしてから再度お試しください';
+
+  @override
+  String get signupFailed => 'アカウント作成に失敗しました';
+
+  @override
   String get userNameRequired => 'ユーザー名を入力してください';
 
   @override

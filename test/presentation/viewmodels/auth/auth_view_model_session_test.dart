@@ -85,6 +85,7 @@ void main() {
       expect(result, isFalse);
       expect(viewModel.state.user, isNull);
       expect(viewModel.state.errorMessage, equals('メールアドレスまたはパスワードが正しくありません'));
+      expect(viewModel.state.error, AuthError.invalidCredentials);
     });
 
     test('signIn 実行中に再度 signIn を呼んでも、2回目は早期リターンしてRepositoryが呼ばれないこと', () async {

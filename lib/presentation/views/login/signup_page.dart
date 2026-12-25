@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_application_1/l10n/app_localizations.dart';
 
 // ViewModel
 import '../../viewmodels/auth_view_model.dart';
@@ -7,6 +8,7 @@ import '../../viewmodels/auth_view_model.dart';
 // 画面遷移先・UI
 import 'screen/signup_body.dart'; // アカウント作成画面のUIを定義したファイル
 import 'create_profile_page.dart'; // プロフィール作成画面
+import 'services/login_service.dart';
 
 // アカウント作成画面
 class CreateAccountPage extends StatefulWidget {
@@ -47,7 +49,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
 
         if (email.isEmpty || password.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('メールアドレスとパスワードを入力してください')),
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.loginRequiredFields),
+            ),
           );
           return;
         }
@@ -62,14 +66,16 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         if (!context.mounted) return;
 
         if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('アカウントが作成されました')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('アカウントが作成されました')));
 
           // 成功したらプロフィール設定画面へ遷移
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const CreateAccountProfile()),
+            MaterialPageRoute(
+              builder: (context) => const CreateAccountProfile(),
+            ),
           );
         } else if (authViewModel.state.isEmailConfirmationPending) {
           // メール確認待ち: 通常の失敗とは異なり、案内ダイアログを表示する
@@ -90,10 +96,14 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             ),
           );
         } else {
-          final errorMsg = authViewModel.state.errorMessage ?? 'アカウント作成に失敗しました';
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(errorMsg)),
-          );
+          final localizations = AppLocalizations.of(context)!;
+          final error = authViewModel.state.error;
+          final errorMsg = error == null
+              ? localizations.signupFailed
+              : LoginService.localizedAuthError(localizations, error);
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(errorMsg)));
         }
       },
       onReturnToLoginPressed: () {
