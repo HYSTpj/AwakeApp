@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum StatusButtonType {
   sleeping(0, 'SLEEPING', Color(0xFFA1A1AA)),

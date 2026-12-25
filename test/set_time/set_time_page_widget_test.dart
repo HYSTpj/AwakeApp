@@ -2,7 +2,7 @@
 
 import 'package:flutter_application_1/presentation/views/event/schedule/set_time_page.dart';
 import 'package:flutter_application_1/presentation/viewmodels/set_time_viewmodel.dart';
-import 'package:flutter/material.dart';*/
+import 'package:material_ui/material_ui.dart';*/
 
 // SetTimePage は内部の CommonLayout で FirebaseAuth.instance を参照するため、
 // Firebase未初期化のままpumpWidgetすると [core/no-app] で失敗する。

@@ -7,10 +7,9 @@ import 'package:flutter_application_1/services/vibration_service.dart';
 class FakeVibrationService implements VibrationService {
   FakeVibrationService(
     this._hasAmplitudeControl, {
-    Future<void> Function()? cancel,
-    Future<void> Function()? vibrate,
-  })  : _cancel = cancel,
-        _vibrate = vibrate;
+    this._cancel,
+    this._vibrate,
+  });
 
   final Future<bool> Function() _hasAmplitudeControl;
   // 省略時は即座に完了。cancel()の完了タイミングをテスト側から制御するためのオーバーライド。

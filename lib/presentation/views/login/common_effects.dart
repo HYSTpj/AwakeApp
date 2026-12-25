@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ログイン関連画面で使われているブランドカラー（オレンジ）。
 const kBrandOrange = Color(0xFFEC5B13);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ボタンの中身を「ラベル文字」と「ローディングスピナー」で切り替える共通ウィジェット。
 // login_body.dart / signup_body.dart / create_account_body.dart の送信ボタンで共通して使う。

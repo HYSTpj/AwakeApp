@@ -11,18 +11,13 @@ import 'vibration_service.dart';
 /// 実時間を待たずに経過をシミュレートできる。
 class GradualVibrationController {
   GradualVibrationController({
-    required VibrationService vibrationService,
-    Duration tickInterval = const Duration(seconds: 2),
-    Duration escalationInterval = const Duration(seconds: 30),
-    int initialIntensity = 50,
-    int step = 50,
-    int maxIntensity = 255,
-  })  : _vibrationService = vibrationService,
-        _tickInterval = tickInterval,
-        _escalationInterval = escalationInterval,
-        _initialIntensity = initialIntensity,
-        _step = step,
-        _maxIntensity = maxIntensity;
+    required this._vibrationService,
+    this._tickInterval = const Duration(seconds: 2),
+    this._escalationInterval = const Duration(seconds: 30),
+    this._initialIntensity = 50,
+    this._step = 50,
+    this._maxIntensity = 255,
+  });
 
   final VibrationService _vibrationService;
   final Duration _tickInterval;

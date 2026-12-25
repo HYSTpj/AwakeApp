@@ -15,7 +15,8 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # mise.toml のJavaと同じメジャーバージョンにする
+          java-version: '21'
       
       - name: Show Java version
         run: java -version
@@ -24,8 +25,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # バージョン引き上げのタイミングまでは3.47のままにする
-          flutter-version: '3.47.0'
+          # バージョンは .fvmrc で一元管理する（引き上げは `fvm use <version>` で行う）
+          flutter-version-file: .fvmrc
           cache: true
 
       - name: Install dependencies

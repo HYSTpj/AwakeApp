@@ -97,34 +97,55 @@ git clone https://github.com/HYSTpj/AwakeApp.git
 cd AwakeApp
 ```
 
-### 2. パッケージのインストール
+### 2. 開発環境のセットアップ
+
+JDKと [fvm](https://fvm.app) は [mise](https://mise.jdx.dev)（`mise.toml`）で、Flutterのバージョンはfvm（`.fvmrc`）で管理しています。
+
+miseが未導入の場合はインストールし、シェルで有効化します（macOS / zshの例。その他の環境は[公式ドキュメント](https://mise.jdx.dev/getting-started.html)を参照）。
 
 ```bash
-flutter pub get
+brew install mise
+echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
 ```
 
-### 3. 環境変数の設定
+ターミナルを開き直し、リポジトリのルートで実行します。
 
-このアプリはSupabaseをバックエンドに利用しています。`env/env.example.json` を参考に、Supabaseプロジェクトの `URL` と `ANON_KEY` を用意してください。
-
-```json
-{
-    "SUPABASE_URL": "https://your-project.supabase.co",
-    "SUPABASE_ANON_KEY": "your-anon-key-here"
-}
+```bash
+mise trust
+mise install
+mise run setup
 ```
+
+`mise run setup` は次の処理をまとめて行います。何度実行しても、既存の設定ファイルは上書きしません。
+
+- `.fvmrc` に書かれたバージョンのFlutterをインストール
+- FlutterのAndroidビルドがmiseのJDKを使うよう設定（PC全体のFlutter設定なので、他のプロジェクトにも適用されます）
+- 設定ファイルの雛形をコピー（`env/dev.json`、`ios/Flutter/Secrets.xcconfig`）
+- 依存パッケージの取得（`fvm flutter pub get`）
+
+※ Flutterコマンドは、`flutter` ではなく `fvm flutter` で実行してください。`flutter` だけだと、各自のPCに入っている別のバージョンが使われます。VS Codeは `.vscode/settings.json` の設定により、fvmのバージョンを使います。
+
+Flutterのバージョンを上げるときは `fvm use <version>` を実行し、変更された `.fvmrc` と `.vscode/settings.json` をコミットします。
+
+### 3. 接続情報の設定
+
+コピーされた雛形に、実際の値を書き込みます。どれもGitの管理対象外です。
+
+| ファイル | 書き込む値 |
+| --- | --- |
+| `env/dev.json` | Supabaseの `SUPABASE_URL` と `SUPABASE_ANON_KEY` |
+| `ios/Flutter/Secrets.xcconfig` | iOS用のGoogle Maps APIキー（`MAPS_API_KEY`） |
+| `android/local.properties` | Android用のGoogle Maps APIキー（`MAPS_API_KEY=...` の行を追記） |
 
 ### 4. アプリの実行
 
-`--dart-define` でSupabaseの接続情報を渡して起動します。
-
 ```bash
-flutter run \
-  --dart-define=SUPABASE_URL=your-supabase-url \
-  --dart-define=SUPABASE_ANON_KEY=your-supabase-anon-key
+fvm flutter run --dart-define-from-file=env/dev.json
 ```
 
-※ リポジトリ層をモックするユニットテスト（`flutter test`）は、Supabaseへの接続なしで実行できます。
+VS Codeでは、実行構成の「HYST」で同じ設定が使われます。
+
+※ リポジトリ層をモックするユニットテスト（`fvm flutter test`）は、Supabaseへの接続なしで実行できます。
 
 <br>
 

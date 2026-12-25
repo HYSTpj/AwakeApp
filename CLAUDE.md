@@ -11,17 +11,25 @@ UI strings are largely in Japanese.
 
 ## Commands
 
+`mise.toml` manages the JDK and fvm itself; `mise run setup` bootstraps everything (Flutter SDK, JDK
+config, env templates, dependencies). Keep its Java major version in sync with `ci.yml`.
+
+The Flutter version is pinned in `.fvmrc` (not `mise.toml`) and managed with [fvm](https://fvm.app); CI
+reads the same file. Always run Flutter/Dart through `fvm`, since a bare `flutter` uses whatever is on the PATH. To
+upgrade, run `fvm use <version>` and commit `.fvmrc` and `.vscode/settings.json`.
+
 ```bash
-flutter pub get                 # install dependencies
-flutter run                     # run the app (defaults to a connected device/simulator)
-flutter analyze                 # static analysis (uses analysis_options.yaml / flutter_lints)
-flutter test                    # run all tests
-flutter test test/presentation/viewmodels/set_time_viewmodel_test.dart     # run a single test file
-flutter test --plain-name "初期化時"                          # run tests matching a name
+mise install && mise run setup      # set up the development environment
+fvm flutter pub get                 # install dependencies
+fvm flutter run                     # run the app (defaults to a connected device/simulator)
+fvm flutter analyze                 # static analysis (uses analysis_options.yaml / flutter_lints)
+fvm flutter test                    # run all tests
+fvm flutter test test/presentation/viewmodels/set_time_viewmodel_test.dart     # run a single test file
+fvm flutter test --plain-name "初期化時"                          # run tests matching a name
 ```
 
 The app reads its Supabase credentials from `--dart-define` (see `lib/config/env_config.dart`), so
-`flutter run`/`flutter test` that exercise real Supabase calls need
+`fvm flutter run`/`fvm flutter test` that exercise real Supabase calls need
 `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...` (see `env/env.example.json`
 for the expected shape). Unit tests that mock the repository layer don't need this.
 
@@ -31,7 +39,7 @@ for the expected shape). Unit tests that mock the repository layer don't need th
 Regenerate after changing any `Table` definition there:
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
+fvm dart run build_runner build --delete-conflicting-outputs
 ```
 
 Note: `AwakeDatabase`/`RoomRepository` are still constructed and provided in `main()`, but nothing
